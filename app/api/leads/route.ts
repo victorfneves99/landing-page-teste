@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { saveLead } from "@/lib/database";
 import { leadSchema } from "@/lib/schemas/lead";
 
 export async function POST(request: Request) {
@@ -16,12 +17,26 @@ export async function POST(request: Request) {
     );
   }
 
-  return NextResponse.json(
-    {
-      ok: true,
-      message: "Lead recebido com sucesso",
-      lead: parsed.data,
-    },
-    { status: 201 }
-  );
+  try {
+    const createdLead = saveLead(parsed.data);
+
+    return NextResponse.json(
+      {
+        ok: true,
+        message: "Lead recebido com sucesso",
+        lead: createdLead,
+      },
+      { status: 201 }
+    );
+  } catch (error) {
+    console.error("Erro ao salvar lead no banco de dados", error);
+
+    return NextResponse.json(
+      {
+        ok: false,
+        message: "Não foi possível salvar o lead no banco de dados",
+      },
+      { status: 500 }
+    );
+  }
 }
